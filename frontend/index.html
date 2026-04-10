@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GasLink - Gas Cylinder Delivery Service</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Landing Page -->
+    <div id="landingPage" class="page active">
+        <div class="hero-section">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    <i class="fas fa-fire-flame-curved"></i>
+                    GasLink
+                </h1>
+                <p class="hero-subtitle">Your trusted gas cylinder delivery service in Bangladesh</p>
+                <p class="hero-description">
+                    Never run out of cooking gas again! Connect with verified distributors 
+                    in your area for fast, reliable delivery of gas cylinders.
+                </p>
+                <button class="cta-button" onclick="showPage('loginPage')">
+                    Get Started <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="page">
+        <div class="floating-nav">
+            <div class="nav-container">
+                <h2 class="nav-logo">
+                    <i class="fas fa-fire-flame-curved"></i>
+                    GasLink
+                </h2>
+            </div>
+        </div>
+
+        <div class="auth-container">
+            <div class="auth-card">
+                <h2>Welcome Back!</h2>
+                <p class="auth-subtitle">Login to your account</p>
+                
+                <form id="loginForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="loginPhone">Phone Number</label>
+                        <div class="input-group">
+                            <i class="fas fa-phone"></i>
+                            <input type="tel" id="loginPhone" name="phone" placeholder="Enter your phone number" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <div class="input-group">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="loginPassword" name="password" placeholder="Enter your password" required>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="auth-button">
+                        Login <i class="fas fa-sign-in-alt"></i>
+                    </button>
+                </form>
+                
+                <div class="auth-footer">
+                    <p>Don't have an account? <a href="#" onclick="showPage('signupChoicePage')">Sign up now</a></p>
+                </div>
+                
+                <div class="encouragement-message">
+                    <p><i class="fas fa-bolt"></i> Join thousands of Bangladeshis who never worry about gas shortages again!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Choice Page -->
+    <div id="signupChoicePage" class="page">
+        <div class="floating-nav">
+            <div class="nav-container">
+                <h2 class="nav-logo">
+                    <i class="fas fa-fire-flame-curved"></i>
+                    GasLink
+                </h2>
+            </div>
+        </div>
+
+        <div class="auth-container">
+            <div class="auth-card">
+                <h2>Join GasLink</h2>
+                <p class="auth-subtitle">Choose your account type</p>
+                
+                <div class="choice-buttons">
+                    <button class="choice-button customer" onclick="showPage('customerSignupPage')">
+                        <i class="fas fa-user"></i>
+                        <h3>Customer</h3>
+                        <p>I need gas cylinders for my home</p>
+                    </button>
+                    
+                    <button class="choice-button distributor" onclick="showPage('distributorSignupPage')">
+                        <i class="fas fa-store"></i>
+                        <h3>Distributor</h3>
+                        <p>I sell gas cylinders</p>
+                    </button>
+                </div>
+                
+                <div class="auth-footer">
+                    <p>Already have an account? <a href="#" onclick="showPage('loginPage')">Login</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Signup Page -->
+    <div id="customerSignupPage" class="page">
+        <div class="floating-nav">
+            <div class="nav-container">
+                <h2 class="nav-logo">
+                    <i class="fas fa-fire-flame-curved"></i>
+                    GasLink
+                </h2>
+            </div>
+        </div>
+
+        <div class="auth-container">
+            <div class="auth-card">
+                <h2>Customer Signup</h2>
+                <p class="auth-subtitle">Create your customer account</p>
+                
+                <form id="customerSignupForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="customerName">Full Name</label>
+                        <div class="input-group">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="customerName" name="name" placeholder="Enter your full name" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="customerPhone">Mobile Number</label>
+                        <div class="input-group">
+                            <i class="fas fa-phone"></i>
+                            <input type="tel" id="customerPhone" name="phone" placeholder="Enter your mobile number" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="customerNID">NID Number</label>
+                        <div class="input-group">
+                            <i class="fas fa-id-card"></i>
+                            <input type="text" id="customerNID" name="nid" placeholder="Enter your NID number" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" id="phoneVerificationGroup" style="display: none;">
+                        <label for="verificationCode">Verification Code</label>
+                        <div class="input-group">
+                            <i class="fas fa-shield-halved"></i>
+                            <input type="text" id="verificationCode" name="verificationCode" placeholder="Enter the code sent to your phone">
+                        </div>
+                        <button type="button" class="secondary-button" onclick="sendVerificationCode()">
+                            Send Verification Code
+                        </button>
+                    </div>
+                    
+                    <div class="form-group" id="passwordGroup" style="display: none;">
+                        <label for="customerPassword">Create Password</label>
+                        <div class="input-group">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="customerPassword" name="password" placeholder="Create a strong password">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="auth-button">
+                        Sign Up <i class="fas fa-user-plus"></i>
+                    </button>
+                </form>
+                
+                <div class="auth-footer">
+                    <p>Already have an account? <a href="#" onclick="showPage('loginPage')">Login</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Distributor Signup Page -->
+    <div id="distributorSignupPage" class="page">
+        <div class="floating-nav">
+            <div class="nav-container">
+                <h2 class="nav-logo">
+                    <i class="fas fa-fire-flame-curved"></i>
+                    GasLink
+                </h2>
+            </div>
+        </div>
+
+        <div class="auth-container">
+            <div class="auth-card">
+                <h2>Distributor Signup</h2>
+                <p class="auth-subtitle">Register your gas distribution business</p>
+                
+                <form id="distributorSignupForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="distributorName">Business Owner Name</label>
+                        <div class="input-group">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="distributorName" name="name" placeholder="Enter your full name" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="distributorPhone">Mobile Number</label>
+                        <div class="input-group">
+                            <i class="fas fa-phone"></i>
+                            <input type="tel" id="distributorPhone" name="phone" placeholder="Enter your mobile number" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="shopName">Shop/Market Name</label>
+                        <div class="input-group">
+                            <i class="fas fa-store"></i>
+                            <input type="text" id="shopName" name="shopName" placeholder="Enter your shop name" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="shopLocation">Shop/Market Location</label>
+                        <div class="input-group">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <input type="text" id="shopLocation" name="shopLocation" placeholder="Enter your shop location" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="tradeLicense">Trade License Number</label>
+                        <div class="input-group">
+                            <i class="fas fa-certificate"></i>
+                            <input type="text" id="tradeLicense" name="tradeLicense" placeholder="Enter trade license number" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="tinNumber">TIN Number</label>
+                        <div class="input-group">
+                            <i class="fas fa-file-invoice"></i>
+                            <input type="text" id="tinNumber" name="tinNumber" placeholder="Enter TIN number" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="distributorNID">NID Number</label>
+                        <div class="input-group">
+                            <i class="fas fa-id-card"></i>
+                            <input type="text" id="distributorNID" name="nid" placeholder="Enter your NID number" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="bercLicense">BERC License Number</label>
+                        <div class="input-group">
+                            <i class="fas fa-badge"></i>
+                            <input type="text" id="bercLicense" name="bercLicense" placeholder="Enter BERC license number" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" id="distributorPhoneVerificationGroup" style="display: none;">
+                        <label for="distributorVerificationCode">Verification Code</label>
+                        <div class="input-group">
+                            <i class="fas fa-shield-halved"></i>
+                            <input type="text" id="distributorVerificationCode" name="verificationCode" placeholder="Enter the code sent to your phone">
+                        </div>
+                        <button type="button" class="secondary-button" onclick="sendDistributorVerificationCode()">
+                            Send Verification Code
+                        </button>
+                    </div>
+                    
+                    <div class="form-group" id="distributorPasswordGroup" style="display: none;">
+                        <label for="distributorPassword">Create Password</label>
+                        <div class="input-group">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="distributorPassword" name="password" placeholder="Create a strong password">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="auth-button">
+                        Sign Up <i class="fas fa-store"></i>
+                    </button>
+                </form>
+                
+                <div class="auth-footer">
+                    <p>Already have an account? <a href="#" onclick="showPage('loginPage')">Login</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Home Page -->
+    <div id="customerHomePage" class="page">
+        <div class="floating-nav">
+            <div class="nav-container">
+                <h2 class="nav-logo">
+                    <i class="fas fa-fire-flame-curved"></i>
+                    GasLink
+                </h2>
+                <button class="logout-button" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+
+        <div class="home-container">
+            <h2>Request Gas Cylinder</h2>
+            
+            <form id="gasRequestForm" class="request-form">
+                <div class="form-group">
+                    <label for="cylinderWeight">Cylinder Weight</label>
+                    <select id="cylinderWeight" name="weight" required>
+                        <option value="">Select weight</option>
+                        <option value="5kg">5 kg</option>
+                        <option value="12kg">12 kg</option>
+                        <option value="15kg">15 kg</option>
+                        <option value="20kg">20 kg</option>
+                        <option value="45kg">45 kg</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="gasCompany">Gas Company</label>
+                    <select id="gasCompany" name="company" required>
+                        <option value="">Select company</option>
+                        <option value="bashundhara">Bashundhara LP Gas</option>
+                        <option value="otal">OTAL Gas</option>
+                        <option value="kustia">Kustia Gas</option>
+                        <option value="navana">Navana LP Gas</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Delivery Location</label>
+                    <div class="location-options">
+                        <label class="radio-option">
+                            <input type="radio" name="locationType" value="current" checked>
+                            <span>Use Current Location</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="locationType" value="custom">
+                            <span>Custom Location</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group" id="customLocationGroup" style="display: none;">
+                    <label for="customLocation">Enter Location</label>
+                    <div class="input-group">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <input type="text" id="customLocation" name="customLocation" placeholder="Enter your address">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="deliveryRange">Notification Range (km)</label>
+                    <div class="range-slider">
+                        <input type="range" id="deliveryRange" name="range" min="1" max="10" value="1">
+                        <span id="rangeValue">1 km</span>
+                    </div>
+                </div>
+                
+                <button type="submit" class="submit-button">
+                    Send Request <i class="fas fa-paper-plane"></i>
+                </button>
+            </form>
+            
+            <div id="distributorResponses" class="responses-section" style="display: none;">
+    <!-- AI Rankings will appear here -->
+    <div id="ai-rankings"></div>
+    
+    <!-- Price Comparison will appear here -->
+    <div id="price-comparison"></div>
+    
+    <h3>Available Distributors</h3>
+    <div id="responsesList"></div>
+    
+    <!-- Delivery Tips will appear here -->
+    <div id="delivery-tips"></div>
+</div>
+        </div>
+    </div>
+
+    <!-- Distributor Home Page -->
+    <div id="distributorHomePage" class="page">
+        <div class="floating-nav">
+            <div class="nav-container">
+                <h2 class="nav-logo">
+                    <i class="fas fa-fire-flame-curved"></i>
+                    GasLink
+                </h2>
+                <button class="logout-button" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+
+        <div class="home-container">
+            <h2>My Gas Products</h2>
+            
+            <div class="products-section">
+                <div class="section-header">
+                    <h3>Current Inventory</h3>
+                    <button class="add-product-button" onclick="showAddProductForm()">
+                        <i class="fas fa-plus"></i> Add Product
+                    </button>
+                </div>
+                
+                <div id="productsList" class="products-grid">
+                    <!-- Products will be loaded here -->
+                </div>
+            </div>
+            
+            <div id="notificationsSection" class="notifications-section" style="display: none;">
+                <h3>New Customer Requests</h3>
+                <div id="notificationsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div id="addProductModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Gas Product</h3>
+                <button class="close-button" onclick="hideAddProductForm()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="addProductForm">
+                <div class="form-group">
+                    <label for="productWeight">Cylinder Weight</label>
+                    <select id="productWeight" name="weight" required>
+                        <option value="">Select weight</option>
+                        <option value="5kg">5 kg</option>
+                        <option value="12kg">12 kg</option>
+                        <option value="15kg">15 kg</option>
+                        <option value="20kg">20 kg</option>
+                        <option value="45kg">45 kg</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="productCompany">Gas Company</label>
+                    <select id="productCompany" name="company" required>
+                        <option value="">Select company</option>
+                        <option value="bashundhara">Bashundhara LP Gas</option>
+                        <option value="otal">OTAL Gas</option>
+                        <option value="kustia">Kustia Gas</option>
+                        <option value="navana">Navana LP Gas</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="productPrice">Price (BDT)</label>
+                    <input type="number" id="productPrice" name="price" placeholder="Enter price" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="productStock">Stock Quantity</label>
+                    <input type="number" id="productStock" name="stock" placeholder="Enter stock quantity" required>
+                </div>
+                
+                <button type="submit" class="submit-button">
+                    Add Product <i class="fas fa-plus"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

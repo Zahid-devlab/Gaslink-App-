@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GasLink - Live Tracking</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        #map {
+            height: 500px;
+            width: 100%;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .tracking-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .tracking-info {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .tracking-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .status-item {
+            text-align: center;
+        }
+        
+        .status-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .status-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        .live-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--success-color);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .map-controls {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .control-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .control-button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .control-button:hover {
+            background: var(--primary-dark);
+        }
+        
+        .control-button.secondary {
+            background: var(--secondary-color);
+        }
+        
+        .control-button.secondary:hover {
+            background: #34495E;
+        }
+        
+        .delivery-info {
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary-color) 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .delivery-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .delivery-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .delivery-item i {
+            font-size: 1.2rem;
+        }
+        
+        .route-info {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+        
+        .route-stats {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+        
+        .route-stat {
+            padding: 10px;
+        }
+        
+        .route-stat-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .route-stat-label {
+            color: var(--text-light);
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-nav">
+        <div class="nav-container">
+            <h2 class="nav-logo">
+                <i class="fas fa-fire-flame-curved"></i>
+                GasLink
+            </h2>
+            <button class="logout-button" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+        </div>
+    </div>
+
+    <div class="tracking-container" style="margin-top: 100px;">
+        <div class="delivery-info">
+            <h2>Live Delivery Tracking</h2>
+            <div class="delivery-details">
+                <div class="delivery-item">
+                    <i class="fas fa-user"></i>
+                    <div>
+                        <div class="status-label">Customer</div>
+                        <div id="customerName">John Doe</div>
+                    </div>
+                </div>
+                <div class="delivery-item">
+                    <i class="fas fa-store"></i>
+                    <div>
+                        <div class="status-label">Distributor</div>
+                        <div id="distributorName">Gas Hub Ltd</div>
+                    </div>
+                </div>
+                <div class="delivery-item">
+                    <i class="fas fa-gas-pump"></i>
+                    <div>
+                        <div class="status-label">Order</div>
+                        <div id="orderDetails">12kg Bashundhara</div>
+                    </div>
+                </div>
+                <div class="delivery-item">
+                    <div class="live-indicator">
+                        <div class="live-dot"></div>
+                        LIVE TRACKING
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tracking-info">
+            <div class="tracking-status">
+                <div class="status-item">
+                    <div class="status-value" id="estimatedTime">15 min</div>
+                    <div class="status-label">Estimated Arrival</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-value" id="distance">2.3 km</div>
+                    <div class="status-label">Distance</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-value" id="deliveryStatus">On the way</div>
+                    <div class="status-label">Status</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-value" id="deliveryProgress">65%</div>
+                    <div class="status-label">Progress</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="map-controls">
+            <div class="control-buttons">
+                <button class="control-button" onclick="centerOnDelivery()">
+                    <i class="fas fa-crosshairs"></i> Center on Delivery
+                </button>
+                <button class="control-button secondary" onclick="showRoute()">
+                    <i class="fas fa-route"></i> Show Route
+                </button>
+                <button class="control-button secondary" onclick="toggleTraffic()">
+                    <i class="fas fa-traffic-light"></i> Traffic
+                </button>
+                <button class="control-button secondary" onclick="refreshLocation()">
+                    <i class="fas fa-sync"></i> Refresh
+                </button>
+            </div>
+        </div>
+
+        <div id="map"></div>
+
+        <div class="route-info">
+            <h3>Route Information</h3>
+            <div class="route-stats">
+                <div class="route-stat">
+                    <div class="route-stat-value" id="totalDistance">2.3 km</div>
+                    <div class="route-stat-label">Total Distance</div>
+                </div>
+                <div class="route-stat">
+                    <div class="route-stat-value" id="totalTime">15 min</div>
+                    <div class="route-stat-label">Est. Travel Time</div>
+                </div>
+                <div class="route-stat">
+                    <div class="route-stat-value" id="avgSpeed">25 km/h</div>
+                    <div class="route-stat-label">Avg Speed</div>
+                </div>
+                <div class="route-stat">
+                    <div class="route-stat-value" id="trafficCondition">Moderate</div>
+                    <div class="route-stat-label">Traffic</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Map initialization
+        let map;
+        let customerMarker;
+        let distributorMarker;
+        let deliveryMarker;
+        let routeLine;
+        let deliveryInterval;
+
+        // Initialize map
+        function initMap() {
+            // Create map centered on Dhaka
+            map = L.map('map').setView([23.8103, 90.4125], 13);
+
+            // Add tile layer
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            // Add markers
+            addMarkers();
+            
+            // Start live tracking
+            startLiveTracking();
+        }
+
+        function addMarkers() {
+            // Customer location (example: Dhanmondi)
+            const customerLat = 23.7547;
+            const customerLng = 90.3787;
+            
+            // Distributor location (example: Mirpur)
+            const distributorLat = 23.8041;
+            const distributorLng = 90.3659;
+            
+            // Current delivery location (moving between distributor and customer)
+            const currentLat = 23.7794;
+            const currentLng = 90.3723;
+
+            // Custom icons
+            const customerIcon = L.divIcon({
+                html: '<i class="fas fa-user" style="color: #28A745; font-size: 24px;"></i>',
+                iconSize: [30, 30],
+                className: 'custom-div-icon'
+            });
+
+            const distributorIcon = L.divIcon({
+                html: '<i class="fas fa-store" style="color: #FF6600; font-size: 24px;"></i>',
+                iconSize: [30, 30],
+                className: 'custom-div-icon'
+            });
+
+            const deliveryIcon = L.divIcon({
+                html: '<i class="fas fa-truck" style="color: #007BFF; font-size: 24px;"></i>',
+                iconSize: [30, 30],
+                className: 'custom-div-icon'
+            });
+
+            // Add markers
+            customerMarker = L.marker([customerLat, customerLng], { icon: customerIcon })
+                .addTo(map)
+                .bindPopup('<b>Customer Location</b><br>Delivery address');
+
+            distributorMarker = L.marker([distributorLat, distributorLng], { icon: distributorIcon })
+                .addTo(map)
+                .bindPopup('<b>Distributor</b><br>Gas Hub Ltd');
+
+            deliveryMarker = L.marker([currentLat, currentLng], { icon: deliveryIcon })
+                .addTo(map)
+                .bindPopup('<b>Delivery Vehicle</b><br>On the way!');
+
+            // Draw route
+            drawRoute();
+            
+            // Fit map to show all markers
+            const group = new L.featureGroup([customerMarker, distributorMarker, deliveryMarker]);
+            map.fitBounds(group.getBounds().pad(0.1));
+        }
+
+        function drawRoute() {
+            const routeCoordinates = [
+                [23.8041, 90.3659], // Distributor
+                [23.7925, 90.3685],
+                [23.7794, 90.3723], // Current position
+                [23.7670, 90.3755],
+                [23.7547, 90.3787]  // Customer
+            ];
+
+            if (routeLine) {
+                map.removeLayer(routeLine);
+            }
+
+            routeLine = L.polyline(routeCoordinates, {
+                color: '#FF6600',
+                weight: 4,
+                opacity: 0.7,
+                dashArray: '10, 10'
+            }).addTo(map);
+        }
+
+        function startLiveTracking() {
+            // Simulate real-time tracking
+            deliveryInterval = setInterval(() => {
+                updateDeliveryPosition();
+                updateTrackingInfo();
+            }, 3000); // Update every 3 seconds
+        }
+
+        function updateDeliveryPosition() {
+            // Simulate movement towards customer
+            const customerLat = 23.7547;
+            const customerLng = 90.3787;
+            
+            const currentPos = deliveryMarker.getLatLng();
+            
+            // Move 10% closer to customer
+            const newLat = currentPos.lat + (customerLat - currentPos.lat) * 0.05;
+            const newLng = currentPos.lng + (customerLng - currentPos.lng) * 0.05;
+            
+            deliveryMarker.setLatLng([newLat, newLng]);
+            
+            // Update route line
+            drawRoute();
+            
+            // Check if delivery is complete
+            const distance = calculateDistance(newLat, newLng, customerLat, customerLng);
+            if (distance < 0.1) { // Within 100 meters
+                clearInterval(deliveryInterval);
+                document.getElementById('deliveryStatus').textContent = 'Delivered!';
+                document.getElementById('deliveryProgress').textContent = '100%';
+                showNotification('Delivery completed successfully!', 'success');
+            }
+        }
+
+        function updateTrackingInfo() {
+            const customerLat = 23.7547;
+            const customerLng = 90.3787;
+            
+            const currentPos = deliveryMarker.getLatLng();
+            const distance = calculateDistance(currentPos.lat, currentPos.lng, customerLat, customerLng);
+            
+            // Update display
+            document.getElementById('distance').textContent = distance.toFixed(1) + ' km';
+            document.getElementById('totalDistance').textContent = distance.toFixed(1) + ' km';
+            
+            // Estimate time based on distance and speed
+            const avgSpeed = 25; // km/h
+            const estimatedMinutes = Math.ceil((distance / avgSpeed) * 60);
+            document.getElementById('estimatedTime').textContent = estimatedMinutes + ' min';
+            document.getElementById('totalTime').textContent = estimatedMinutes + ' min';
+            
+            // Update progress
+            const totalDistance = 2.3; // Initial distance
+            const progress = Math.max(0, Math.min(100, ((totalDistance - distance) / totalDistance) * 100));
+            document.getElementById('deliveryProgress').textContent = Math.round(progress) + '%';
+            
+            // Update traffic condition (random for demo)
+            const trafficConditions = ['Light', 'Moderate', 'Heavy'];
+            const randomTraffic = trafficConditions[Math.floor(Math.random() * trafficConditions.length)];
+            document.getElementById('trafficCondition').textContent = randomTraffic;
+        }
+
+        function calculateDistance(lat1, lng1, lat2, lng2) {
+            // Haversine formula
+            const R = 6371; // Earth's radius in km
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLng = (lng2 - lng1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                    Math.sin(dLng/2) * Math.sin(dLng/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+        function centerOnDelivery() {
+            const pos = deliveryMarker.getLatLng();
+            map.setView(pos, 15);
+        }
+
+        function showRoute() {
+            if (routeLine) {
+                routeLine.setStyle({ opacity: 0.9 });
+                setTimeout(() => {
+                    routeLine.setStyle({ opacity: 0.7 });
+                }, 2000);
+            }
+        }
+
+        function toggleTraffic() {
+            // In a real implementation, this would toggle traffic layer
+            showNotification('Traffic layer toggled (demo feature)', 'info');
+        }
+
+        function refreshLocation() {
+            updateDeliveryPosition();
+            updateTrackingInfo();
+            showNotification('Location refreshed', 'success');
+        }
+
+        function goBack() {
+            // Go back to previous page
+            window.history.back();
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                padding: 1rem 1.5rem;
+                border-radius: 8px;
+                color: white;
+                font-weight: 500;
+                z-index: 3000;
+                animation: slideInRight 0.3s ease;
+                max-width: 300px;
+            `;
+            
+            switch (type) {
+                case 'success':
+                    notification.style.background = '#28A745';
+                    break;
+                case 'error':
+                    notification.style.background = '#DC3545';
+                    break;
+                case 'info':
+                    notification.style.background = '#17A2B8';
+                    break;
+                default:
+                    notification.style.background = '#6C757D';
+            }
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.3s ease';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Add slide animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes slideOutRight {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize map when page loads
+        document.addEventListener('DOMContentLoaded', initMap);
+    </script>
+</body>
+</html>
